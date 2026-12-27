@@ -2,8 +2,14 @@
 const menu=document.querySelector('.menu-button'),links=document.getElementById('navlinks');
 menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));links.classList.toggle('open',open)});
 links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.setAttribute('aria-expanded','false');links.classList.remove('open')}));
-document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>document.getElementById('service').value=a.dataset.service));
+document.addEventListener('keydown', e=>{
+ if(e.key==='Escape' && links.classList.contains('open')){links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.focus();}
+});
 document.getElementById('year').textContent=new Date().getFullYear();
+if(document.getElementById('contact-form')){
+const field=document.getElementById('service');
+const requested=new URLSearchParams(location.search).get('service');
+if([...field.options].some(o=>o.value===requested)) field.value=requested;
 const emailDialog=document.getElementById('email-dialog');
 document.getElementById('contact-form').addEventListener('submit',event=>{
  event.preventDefault();
@@ -25,3 +31,5 @@ document.getElementById('copy-email').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(draft.value);status.textContent='Copied. Paste this into an email and send it to service@airpulseaz.com.';}
  catch{draft.focus();draft.select();status.textContent='Select and copy the draft below, then paste it into your email.';}
 });
+
+}
