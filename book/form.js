@@ -6,6 +6,8 @@
  const iso=t=>new Date(t-7*3600000).toISOString(), hourName=h=>(h%12||12)+(h<12?' am':' pm');
  const textForFee=fee=>fee===180?'$180 emergency service instead of $95. Repairs are extra.':fee===95?'$95 diagnostic fee, even if you approve repairs. Repairs are extra.':fee===0?'Free new-unit quote. Diagnostics are separate.':type.value==='Mini-split installation'?'$800 labor for a customer-supplied single-zone mini-split. Electrical power, extra zones and missing parts cost extra.':'We’ll confirm pricing with you. If a diagnosis is needed, the $95 fee applies whether or not you approve repairs.';
  let fee=null,startTime,baseNow;
+ const localNow=()=>iso(baseNow+Date.now()-startTime);
+ const emergencyTime=local=>local.slice(11,16)>='21:00'||local.slice(11,16)<'05:30';
  function update(){
   const night=hour.value==='21:00'||hour.value==='ASAP';
   fee=night?180:type.value==='System replacement'?0:repair.slice(0,3).includes(type.value)?95:null;
@@ -19,7 +21,7 @@
   const emergency=repair.includes(type.value);
   if(!day.value||day.value<today)day.value=today;
   const choices=[];
-  if(day.value===today&&(h>=21||h<6)&&emergency)choices.push(new Option('Emergency now · $180','ASAP'));
+  if(day.value===today&&emergencyTime(local)&&emergency)choices.push(new Option('Emergency now · $180','ASAP'));
   for(let k=6;k<=(emergency?21:20);k++){
    if(day.value===today&&k<=h)continue;
    choices.push(new Option(hourName(k)+' – '+hourName(k+2)+(k===21?' · $180':''),String(k).padStart(2,'0')+':00'));
@@ -28,6 +30,13 @@
    day.value=iso(now+86400000).slice(0,10); populate();return;
   }
   hour.replaceChildren(new Option('Choose a time',''),...choices);update();
+ }
+ function expireEmergency(){
+  if(form.hidden||id('request').disabled||!hour.querySelector('option[value="ASAP"]')||emergencyTime(localNow()))return false;
+  if(hour.value!=='ASAP'){hour.querySelector('option[value="ASAP"]').remove();return false}
+  populate();
+  id('error').textContent='Emergency pricing has ended. Choose a new arrival window or call us for help now.';
+  return true;
  }
  const opts={credentials:'omit',redirect:'error',cache:'no-store'};
  async function start(){
@@ -40,6 +49,8 @@
    if([...type.options].some(o=>o.value===query.get('service')))type.value=query.get('service');
    if(type.value==='Commercial HVAC')id('customerType').value='Commercial';
    populate();id('loading').hidden=true;form.hidden=false;
+   setInterval(expireEmergency,15000);
+   document.addEventListener('visibilitychange',expireEmergency);
   }catch{
    id('loading').innerHTML='<h2>Request service directly</h2><p>Online scheduling is temporarily unavailable. Call or text us with your preferred time, or use our email form.</p><div class="actions"><a class="button" href="tel:+16232032367">Call AirPulse</a><a class="button outline" href="sms:+16232032367">Text us</a></div><p><a class="arrow" href="/#contact">Email request →</a></p>';
   }
@@ -48,7 +59,7 @@
  day.addEventListener('change',populate);hour.addEventListener('change',update);
  form.addEventListener('submit',async event=>{
   event.preventDefault();
-  if(id('request').disabled)return;
+  if(id('request').disabled||expireEmergency())return;
   const payload=Object.fromEntries(new FormData(form));payload.accept=form.elements.accept.checked;
   payload.fee=fee;payload.source=query.get('source')==='google'?'google':'website';
   const summary=(hour.value==='ASAP'?'Emergency now':day.value+' · '+hour.selectedOptions[0].text+' Arizona time')+' · '+type.value;
