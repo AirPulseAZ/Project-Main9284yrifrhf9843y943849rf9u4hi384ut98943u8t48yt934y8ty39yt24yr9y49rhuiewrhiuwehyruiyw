@@ -17,7 +17,7 @@ Disallow:
 # 2. BLOCK GENERATIVE AI TRAINING CRAWLERS
 # ----------------------------------------------------
 User-agent: GPTBot
-Disallow: /
+Allow: /
 
 User-agent: ClaudeBot
 Disallow: /
@@ -38,7 +38,7 @@ User-agent: CCBot
 Disallow: /
 
 User-agent: PerplexityBot
-Disallow: /
+Allow: /
 
 # ----------------------------------------------------
 # 3. FALLBACK FOR ALL OTHER CRAWLERS (ALLOWS THEM)
