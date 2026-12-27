@@ -47,6 +47,8 @@
    if(!status.ready||!Number.isFinite(status.now))throw Error();
    startTime=Date.now();baseNow=status.now;
    if([...type.options].some(o=>o.value===query.get('service')))type.value=query.get('service');
+   const city=query.get('city');
+   if(!id('city').value && ['Peoria','Glendale','Goodyear','Phoenix'].includes(city)) id('city').value=city;
    if(type.value==='Commercial HVAC')id('customerType').value='Commercial';
    populate();id('loading').hidden=true;form.hidden=false;
    setInterval(expireEmergency,15000);

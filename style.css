@@ -125,3 +125,10 @@ h1 em{color:var(--cyan);font-style:normal}
 footer .social-links{margin-top:18px}
 .social-links span{color:var(--muted)}
 @media(max-width:540px){.social-links{column-gap:16px}.social-links span{flex-basis:100%;margin-bottom:2px}}
+
+.area-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.area-directory .arrow{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:54px;border-bottom:1px solid var(--line);padding:13px 0}
+.area-directory .arrow span{color:var(--orange)}
+.faqs a:not(.arrow){color:var(--cyan);text-decoration:underline}
+.area-note,.story-next{font-size:14px;margin:18px 0 0}
+@media(max-width:560px){.area-directory{grid-template-columns:1fr}.area-directory .arrow{min-height:48px}}
