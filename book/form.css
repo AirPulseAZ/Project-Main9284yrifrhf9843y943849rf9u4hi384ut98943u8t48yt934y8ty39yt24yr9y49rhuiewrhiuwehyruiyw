@@ -1,0 +1,24 @@
+.booking{display:grid;grid-template-columns: .85fr 1.15fr;gap:clamp(32px,6vw,105px);padding-block:64px;align-items:start}
+.booking>*{min-width:0}
+.context>p:not(.eyebrow){font-size:18px}
+.context .eyebrow{text-transform:uppercase}
+.context dl{margin:30px 0}
+.context dt{font-weight:700;border-top:1px solid var(--line);padding:14px 0 6px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.context dt b{color:var(--orange);font-size:22px}
+.context dd,.urgent p{color:var(--muted);margin:0 0 14px;font-size:15px}
+.urgent{padding:20px 0;border-top:2px solid var(--orange)}
+.panel{padding:clamp(20px,3vw,40px);border:1px solid #30495a;background:var(--panel);border-radius:12px}
+.panel h2{font-size:26px;letter-spacing:-.04em;margin:0 0 22px}
+.panel .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel input,.panel select{min-width:0;max-width:100%;min-height:50px}
+.panel label{font-size:15px}
+#rate{background:#0f3045;border-left:3px solid var(--cyan);color:white;padding:14px 16px;line-height:1.5;margin-bottom:18px;font-size:15px}
+#rate.night{background:#34281d;border-color:var(--orange)}
+.ack{display:flex;gap:12px;align-items:start;cursor:pointer;margin-bottom:18px}
+.ack input{flex:none;width:20px;min-height:20px;margin:2px 0;accent-color:var(--cyan)}
+#request{width:100%;justify-content:center}
+#request:disabled{opacity:.65}
+#error:empty{display:none}
+#error{color:#ffb771;margin:14px 0 0}
+@media(max-width:940px){.booking{grid-template-columns:1fr;max-width:665px;gap:12px;padding-block:30px}.context dl{display:none}.urgent{padding:12px 0}.urgent p{margin-bottom:6px}.urgent a.button{background:transparent;color:var(--cyan)!important;padding:0;border:0}.context h1{margin-bottom:14px;font-size:42px}}
+@media(max-width:620px){.panel .form-row{grid-template-columns:1fr;gap:0}.panel h2{font-size:23px}.panel{padding:20px 16px}.panel input[type=date]{appearance:none}}
