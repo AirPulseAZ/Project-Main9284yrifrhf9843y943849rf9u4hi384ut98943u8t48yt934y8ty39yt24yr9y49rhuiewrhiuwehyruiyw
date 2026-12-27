@@ -45,3 +45,5 @@ Allow: /
 # ----------------------------------------------------
 User-agent: *
 Disallow:
+
+Sitemap: https://www.airpulseaz.com/sitemap.xml
