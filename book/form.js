@@ -4,11 +4,16 @@
  const id=k=>document.getElementById(k), form=id('visit'), day=id('date'), hour=id('time'), type=id('service'), feeNote=id('rate');
  const query=new URLSearchParams(location.search),repair=['AC repair','Heating service','Airflow or thermostat','Commercial HVAC'];
  const iso=t=>new Date(t-7*3600000).toISOString(), hourName=h=>(h%12||12)+(h<12?' am':' pm');
- const textForFee=fee=>fee===180?'$180 emergency service instead of $95. Repairs are extra.':fee===95?'$95 diagnostic fee, even if you approve repairs. Repairs are extra.':fee===0?'Free new-unit quote. Diagnostics are separate.':type.value==='Mini-split installation'?'$800 labor for a customer-supplied single-zone mini-split. Electrical power, extra zones and missing parts cost extra.':'We’ll confirm pricing with you. If a diagnosis is needed, the $95 fee applies whether or not you approve repairs.';
+ const maintenanceRate=()=>id('customerType').value==='Commercial'
+   ? 'Commercial maintenance is quoted separately. Include your unit count and site hours.'
+   : 'Residential maintenance: $85 per system for a one-time tune-up. Repairs cost extra.';
+ const textForFee=fee=>fee===180?'$180 emergency service instead of $95. Repairs are extra.':fee===95?'$95 diagnostic fee, even if you approve repairs. Repairs are extra.':fee===0?'Free new-unit quote. Diagnostics are separate.':type.value==='Maintenance'?maintenanceRate():type.value==='Mini-split installation'?'$800 labor for a customer-supplied single-zone mini-split. Electrical power, extra zones and missing parts cost extra.':'We’ll confirm pricing with you. If a diagnosis is needed, the $95 fee applies whether or not you approve repairs.';
  let fee=null,startTime,baseNow;
  const localNow=()=>iso(baseNow+Date.now()-startTime);
  const emergencyTime=local=>local.slice(11,16)>='21:00'||local.slice(11,16)<'05:30';
+ const message=id('message'), defaultHint=message.placeholder;
  function update(){
+  message.placeholder=type.value==='Maintenance'?'How many systems? Include the last tune-up date if you know it.':defaultHint;
   const night=hour.value==='21:00'||hour.value==='ASAP';
   fee=night?180:type.value==='System replacement'?0:repair.slice(0,3).includes(type.value)?95:null;
   feeNote.textContent=textForFee(fee)+(night?' Call if you need an immediate response.':'');
@@ -58,6 +63,7 @@
   }
  }
  type.addEventListener('change',()=>{if(type.value==='Commercial HVAC')id('customerType').value='Commercial';populate()});
+ id('customerType').addEventListener('change',()=>{if(type.value==='Maintenance')update()});
  day.addEventListener('change',populate);hour.addEventListener('change',update);
  form.addEventListener('submit',async event=>{
   event.preventDefault();
