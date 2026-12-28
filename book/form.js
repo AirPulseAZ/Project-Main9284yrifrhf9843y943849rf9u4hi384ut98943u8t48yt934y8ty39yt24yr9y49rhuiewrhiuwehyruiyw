@@ -3,6 +3,10 @@
  const endpoint='https://tazpulse-dev.airpulsemail.workers.dev/api/airpulse-intake';
  const id=k=>document.getElementById(k), form=id('visit'), day=id('date'), hour=id('time'), type=id('service'), feeNote=id('rate');
  const query=new URLSearchParams(location.search),repair=['AC repair','Heating service','Airflow or thermostat','Commercial HVAC'];
+ const swampCooler='Commercial swamp cooler repair';
+ const equipmentRepairs=['Walk-in cooler repair','Walk-in freezer repair',swampCooler];
+ const equipmentRepair=()=>equipmentRepairs.includes(type.value);
+ const commercialRepair=()=>type.value==='Commercial HVAC'||equipmentRepair();
  const iso=t=>new Date(t-7*3600000).toISOString(), hourName=h=>(h%12||12)+(h<12?' am':' pm');
  const maintenanceRate=()=>id('customerType').value==='Commercial'
    ? 'Commercial maintenance is quoted separately. Include your unit count and site hours.'
@@ -11,12 +15,23 @@
  let fee=null,startTime,baseNow;
  const localNow=()=>iso(baseNow+Date.now()-startTime);
  const emergencyTime=local=>local.slice(11,16)>='21:00'||local.slice(11,16)<'05:30';
- const message=id('message'), defaultHint=message.placeholder;
+ const message=id('message'), defaultHint=message.placeholder, maxNotes=message.maxLength;
+ const notesPrefix=()=>equipmentRepair()?type.value+': ':'';
+
  function update(){
+  if(equipmentRepair())id('customerType').value='Commercial';
+  for(const option of id('customerType').options){
+   if(option.value==='Residential')option.disabled=equipmentRepair();
+  }
   const business=id('customerType').value==='Commercial';
+  message.maxLength=maxNotes-notesPrefix().length;
   id('homeRate').hidden=business;
   id('siteRate').hidden=!business;
-  if(type.value==='Maintenance'){
+  if(equipmentRepair()){
+   message.placeholder=type.value===swampCooler
+    ? 'Which area does it serve? Is the fan running, air warm or water leaking?'
+    : 'Current temperature, set temperature, symptoms and when the problem started.';
+  }else if(type.value==='Maintenance'){
    message.placeholder=business?'Property name, unit count if known, filter needs and site hours.':'How many systems? Include the last tune-up date if you know it.';
   }else{
    message.placeholder=type.value==='Commercial HVAC'?'Which room or suite? Include symptoms, unit ID if known and site access hours.':defaultHint;
@@ -30,7 +45,7 @@
  function populate(){
   const now=baseNow+Date.now()-startTime,local=iso(now),today=local.slice(0,10),h=Number(local.slice(11,13));
   day.min=today;day.max=iso(now+30*86400000).slice(0,10);
-  const emergency=repair.includes(type.value);
+  const emergency=repair.includes(type.value)||equipmentRepair();
   if(!day.value||day.value<today)day.value=today;
   const choices=[];
   if(day.value===today&&emergencyTime(local)&&emergency)choices.push(new Option('Emergency now · $180','ASAP'));
@@ -61,7 +76,7 @@
    if([...type.options].some(o=>o.value===query.get('service')))type.value=query.get('service');
    const city=query.get('city');
    if(!id('city').value && ['Buckeye', 'El Mirage', 'Glendale', 'Goodyear', 'Morristown', 'Peoria', 'Phoenix', 'Sun City', 'Sun City West', 'Surprise', 'Waddell', 'Wickenburg', 'Wittmann', 'Youngtown'].includes(city)) id('city').value=city;
-   if(type.value==='Commercial HVAC'||(type.value==='Maintenance'&&query.get('property')==='Commercial'))id('customerType').value='Commercial';
+   if(commercialRepair()||(type.value==='Maintenance'&&query.get('property')==='Commercial'))id('customerType').value='Commercial';
    populate();id('loading').hidden=true;form.hidden=false;
    setInterval(expireEmergency,15000);
    document.addEventListener('visibilitychange',expireEmergency);
@@ -69,13 +84,22 @@
    id('loading').innerHTML='<h2>Request service directly</h2><p>Online scheduling is temporarily unavailable. Call or text us with your preferred time, or use our email form.</p><div class="actions"><a class="button" href="tel:+16232032367">Call AirPulse</a><a class="button outline" href="sms:+16232032367">Text us</a></div><p><a class="arrow" href="/#contact">Email request →</a></p>';
   }
  }
- type.addEventListener('change',()=>{if(type.value==='Commercial HVAC')id('customerType').value='Commercial';populate()});
+ type.addEventListener('change',()=>{if(commercialRepair())id('customerType').value='Commercial';populate()});
  id('customerType').addEventListener('change',update);
  day.addEventListener('change',populate);hour.addEventListener('change',update);
  form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(id('request').disabled||expireEmergency())return;
   const payload=Object.fromEntries(new FormData(form));payload.accept=form.elements.accept.checked;
+  // Keep the intake service category compatible and identify the equipment in dispatch notes.
+  if(equipmentRepair()){
+   payload.service='Commercial HVAC';
+   payload.message=notesPrefix()+payload.message;
+   if(payload.message.length>maxNotes){
+    id('error').textContent='Please shorten the notes to '+message.maxLength+' characters or fewer.';
+    message.focus();return;
+   }
+  }
   payload.fee=fee;payload.source=query.get('source')==='google'?'google':'website';
   const summary=(hour.value==='ASAP'?'Emergency now':day.value+' · '+hour.selectedOptions[0].text+' Arizona time')+' · '+type.value;
   id('error').textContent='';id('request').disabled=true;id('request').textContent='Sending…';
