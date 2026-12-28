@@ -13,7 +13,14 @@
  const emergencyTime=local=>local.slice(11,16)>='21:00'||local.slice(11,16)<'05:30';
  const message=id('message'), defaultHint=message.placeholder;
  function update(){
-  message.placeholder=type.value==='Maintenance'?'How many systems? Include the last tune-up date if you know it.':defaultHint;
+  const business=id('customerType').value==='Commercial';
+  id('homeRate').hidden=business;
+  id('siteRate').hidden=!business;
+  if(type.value==='Maintenance'){
+   message.placeholder=business?'Property name, unit count if known, filter needs and site hours.':'How many systems? Include the last tune-up date if you know it.';
+  }else{
+   message.placeholder=type.value==='Commercial HVAC'?'Which room or suite? Include symptoms, unit ID if known and site access hours.':defaultHint;
+  }
   const night=hour.value==='21:00'||hour.value==='ASAP';
   fee=night?180:type.value==='System replacement'?0:repair.slice(0,3).includes(type.value)?95:null;
   feeNote.textContent=textForFee(fee)+(night?' Call if you need an immediate response.':'');
@@ -54,7 +61,7 @@
    if([...type.options].some(o=>o.value===query.get('service')))type.value=query.get('service');
    const city=query.get('city');
    if(!id('city').value && ['Buckeye', 'El Mirage', 'Glendale', 'Goodyear', 'Morristown', 'Peoria', 'Phoenix', 'Sun City', 'Sun City West', 'Surprise', 'Waddell', 'Wickenburg', 'Wittmann', 'Youngtown'].includes(city)) id('city').value=city;
-   if(type.value==='Commercial HVAC')id('customerType').value='Commercial';
+   if(type.value==='Commercial HVAC'||(type.value==='Maintenance'&&query.get('property')==='Commercial'))id('customerType').value='Commercial';
    populate();id('loading').hidden=true;form.hidden=false;
    setInterval(expireEmergency,15000);
    document.addEventListener('visibilitychange',expireEmergency);
@@ -63,7 +70,7 @@
   }
  }
  type.addEventListener('change',()=>{if(type.value==='Commercial HVAC')id('customerType').value='Commercial';populate()});
- id('customerType').addEventListener('change',()=>{if(type.value==='Maintenance')update()});
+ id('customerType').addEventListener('change',update);
  day.addEventListener('change',populate);hour.addEventListener('change',update);
  form.addEventListener('submit',async event=>{
   event.preventDefault();
