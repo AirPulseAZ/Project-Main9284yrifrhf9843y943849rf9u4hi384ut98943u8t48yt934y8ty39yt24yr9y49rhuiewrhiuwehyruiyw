@@ -33,6 +33,8 @@
     : 'Current temperature, set temperature, symptoms and when the problem started.';
   }else if(type.value==='AC repair'){
    message.placeholder='What is the AC doing? Include the thermostat setting, room temperature and when it started.';
+  }else if(type.value==='Heating service'){
+   message.placeholder='What is the heater doing? Include the room temperature, thermostat setting and any error code.';
   }else if(type.value==='Maintenance'){
    message.placeholder=business?'Property name, unit count if known, filter needs and site hours.':'How many systems? Include the last tune-up date if you know it.';
   }else{
@@ -76,21 +78,34 @@
    if(!status.ready||!Number.isFinite(status.now))throw Error();
    startTime=Date.now();baseNow=status.now;
    if([...type.options].some(o=>o.value===query.get('service')))type.value=query.get('service');
-   const symptoms=new Map(Object.entries({
-    "warm": "My AC is running but blowing warm air.",
-    "start": "My AC won’t turn on.",
-    "airflow": "Airflow is weak or uneven in my home.",
-    "cycling": "My AC keeps starting and stopping.",
-    "leak": "I see water near my AC.",
-    "noise": "My AC is making an unusual noise."
-}));
-   const symptom=symptoms.get(query.get('symptom'));
-   if(type.value==='AC repair'&&symptom&&!message.value){
+   const selectedService=type.value;
+   const serviceNotes=new Map(Object.entries({
+     "AC repair": {
+       "warm": "My AC is running but blowing warm air.",
+       "start": "My AC won’t turn on.",
+       "airflow": "Airflow is weak or uneven in my home.",
+       "cycling": "My AC keeps starting and stopping.",
+       "leak": "I see water near my AC.",
+       "noise": "My AC is making an unusual noise."
+     },
+     "Heating service": {
+       "start": "My heat won’t turn on.",
+       "airflow": "The vents blow cool air when the heat is on.",
+       "warm": "My home isn’t reaching the temperature set on the thermostat.",
+       "cycling": "My heating system keeps starting and stopping.",
+       "cold": "My heat stops working on cold mornings.",
+       "code": "My thermostat shows an error when I try to heat the house."
+     }
+   }));
+   const symptoms=serviceNotes.get(selectedService);
+   const key=query.get('symptom');
+   if(symptoms&&Object.hasOwn(symptoms,key)&&!message.value){
+    const symptom=symptoms[key];
     message.value=symptom;
     let prefilled=true;
     message.addEventListener('input',()=>{prefilled=false},{once:true});
     type.addEventListener('change',()=>{
-     if(prefilled&&type.value!=='AC repair'&&message.value===symptom)message.value='';
+     if(prefilled&&type.value!==selectedService&&message.value===symptom)message.value='';
      prefilled=false;
     },{once:true});
    }
