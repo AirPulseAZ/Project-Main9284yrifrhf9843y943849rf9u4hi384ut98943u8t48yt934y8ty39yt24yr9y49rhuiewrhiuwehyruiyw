@@ -1,0 +1,82 @@
+.brand{display:inline-flex;align-items:center;gap:9px}
+.brand img{width:72px;height:auto}
+.subhero{padding-block:clamp(34px,4vw,60px)}
+.subgrid{grid-template-columns:1.3fr 1fr;gap:6%;align-items:center}
+.subhero h1{font-size:clamp(38px,4.15vw,60px);margin-bottom:18px;line-height:1.07}
+.subhero h1 em{display:block}
+.subhero .intro{color:#d3e5ee;font-size:18px;max-width:565px;margin-bottom:0}
+.eyebrow a{text-decoration:underline;text-underline-offset:4px}
+.subhero aside{padding:clamp(20px,2.3vw,34px);background:#0d2332;border:1px solid #294657;border-top:3px solid var(--orange);border-radius:7px}
+.subhero aside h2{letter-spacing:-.035em;margin-bottom:18px;text-wrap:balance}
+.subhero aside li{gap:16px;line-height:1.5}
+.subhero aside li:before{color:var(--orange);font-weight:bold}
+.actions{margin:22px 0 0;gap:11px}
+.actions .button{padding:13px 17px}
+.amount{margin-top:17px}
+.amount p{max-width:520px;line-height:1.5}
+.towns{margin-top:21px;display:flex;flex-wrap:wrap;gap:8px}
+.towns a{display:inline-flex;align-items:center;min-height:44px;padding:7px 15px;border-radius:22px;color:var(--cyan);border:1px solid #507082;font-size:15px;font-weight:700}
+.towns a:hover,.towns [aria-current]{color:#072231;background:var(--cyan);border-color:var(--cyan)}
+#town-note{margin:7px 0 0;font-size:14px}
+.local-actions{display:grid;grid-template-columns:repeat(4,1fr);background:#102636;gap:1px}
+.action-bar{background:#102636;border-block:1px solid #314655}
+.local-actions a{padding:19px 16px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px;font-weight:bold;line-height:1.4}
+.local-actions a+a{border-left:1px solid #385063}
+.local-actions span,.directory span{color:var(--orange)}
+.approach{padding-block:clamp(42px,5vw,72px)}
+.approach .eyebrow{color:#086181;margin-bottom:13px}
+.approach :focus-visible{outline-color:#075775}
+.reading p+h2,.reading .arrow+h2{margin-top:28px}
+.reading .arrow{margin-top:14px}
+.story h3{font-size:clamp(26px,2.3vw,32px);letter-spacing:-.035em;margin-bottom:12px}
+.story p{color:#354e60}
+.story .arrow{display:block}
+.story .arrow+.arrow{margin-top:16px}
+.faq-section h2,.closing h2,.directory h2{font-size:clamp(30px,3.1vw,42px);letter-spacing:-.04em;text-wrap:balance}
+.faqs summary{line-height:1.45}
+.closing{flex-wrap:wrap;gap:22px}
+.closing .actions{margin:0}
+.directory{padding-block:48px}
+.directory nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:54px}
+.directory nav a{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-content:center;gap:3px 8px;padding:17px 0}
+.directory nav a:hover strong,.local-actions a:hover{text-decoration:underline;text-underline-offset:4px}
+.directory strong{font-size:20px;letter-spacing:-.03em;color:var(--cyan)}
+.directory small{grid-column:1/-1;font-size:15px;color:#c5d8e4}
+.directory span{font-size:20px}
+.directory a:target{scroll-margin-top:100px}
+.index-intro .intro{max-width:700px}
+.index-intro h1{max-width:820px}
+.index-intro .arrow{margin-top:15px}
+@media(max-width:1040px){
+ .brand img{width:58px}
+ .actions .button{padding:13px 12px;font-size:14px}
+ .subgrid{gap:4%}
+ .local-actions a{padding:16px 10px;font-size:14px}
+}
+@media(max-width:820px){
+ .subgrid{grid-template-columns:1fr;gap:28px}
+ .subhero h1{font-size:clamp(35px,8vw,49px)}
+ .subhero .intro{font-size:16px}
+ .local-actions{grid-template-columns:1fr 1fr;gap:0}
+ .local-actions a:nth-child(odd){border-left:0;padding-left:0}
+ .local-actions a:nth-child(even){padding-right:0}
+ .local-actions a:nth-child(n+3){border-top:1px solid #385063}
+ .story{padding-left:20px}
+ .faq-grid{gap:24px}
+ .directory nav{column-gap:32px}
+}
+@media(max-width:600px){
+ .directory nav{grid-template-columns:1fr}
+ .eyebrow{font-size:10px;letter-spacing:1px}
+ .amount p{font-size:14px}
+ .actions .button{flex:auto}
+ .local-actions a{font-size:14px;min-height:54px}
+ .subhero aside h2,.reading h2{font-size:24px}
+ .reading p{font-size:16px}
+ .towns a{padding:7px 11px;font-size:14px}
+}
+@media(max-width:380px){
+ .actions .button{flex-basis:100%}
+ .subhero h1{font-size:31px}
+ .towns a{padding:5px 9px;font-size:13px}
+}
