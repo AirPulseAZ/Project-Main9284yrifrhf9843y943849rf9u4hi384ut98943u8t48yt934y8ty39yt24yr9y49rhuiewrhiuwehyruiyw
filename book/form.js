@@ -31,6 +31,8 @@
    message.placeholder=type.value===swampCooler
     ? 'Which area does it serve? Is the fan running, air warm or water leaking?'
     : 'Current temperature, set temperature, symptoms and when the problem started.';
+  }else if(type.value==='AC repair'){
+   message.placeholder='What is the AC doing? Include the thermostat setting, room temperature and when it started.';
   }else if(type.value==='Maintenance'){
    message.placeholder=business?'Property name, unit count if known, filter needs and site hours.':'How many systems? Include the last tune-up date if you know it.';
   }else{
@@ -74,6 +76,24 @@
    if(!status.ready||!Number.isFinite(status.now))throw Error();
    startTime=Date.now();baseNow=status.now;
    if([...type.options].some(o=>o.value===query.get('service')))type.value=query.get('service');
+   const symptoms=new Map(Object.entries({
+    "warm": "My AC is running but blowing warm air.",
+    "start": "My AC won’t turn on.",
+    "airflow": "Airflow is weak or uneven in my home.",
+    "cycling": "My AC keeps starting and stopping.",
+    "leak": "I see water near my AC.",
+    "noise": "My AC is making an unusual noise."
+}));
+   const symptom=symptoms.get(query.get('symptom'));
+   if(type.value==='AC repair'&&symptom&&!message.value){
+    message.value=symptom;
+    let prefilled=true;
+    message.addEventListener('input',()=>{prefilled=false},{once:true});
+    type.addEventListener('change',()=>{
+     if(prefilled&&type.value!=='AC repair'&&message.value===symptom)message.value='';
+     prefilled=false;
+    },{once:true});
+   }
    const city=query.get('city');
    if(!id('city').value && ['Buckeye', 'El Mirage', 'Glendale', 'Goodyear', 'Morristown', 'Peoria', 'Phoenix', 'Sun City', 'Sun City West', 'Surprise', 'Waddell', 'Wickenburg', 'Wittmann', 'Youngtown'].includes(city)) id('city').value=city;
    if(commercialRepair()||(type.value==='Maintenance'&&query.get('property')==='Commercial'))id('customerType').value='Commercial';
