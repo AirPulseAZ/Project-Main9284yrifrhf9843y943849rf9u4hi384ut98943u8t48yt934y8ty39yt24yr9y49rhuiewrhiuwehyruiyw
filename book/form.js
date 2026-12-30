@@ -35,6 +35,8 @@
    message.placeholder='What is the AC doing? Include the thermostat setting, room temperature and when it started.';
   }else if(type.value==='Heating service'){
    message.placeholder='What is the heater doing? Include the room temperature, thermostat setting and any error code.';
+  }else if(type.value==='System replacement'){
+   message.placeholder='How many systems? Tell us where they are, which rooms feel uncomfortable and what you’d like to change.';
   }else if(type.value==='Maintenance'){
    message.placeholder=business?'Property name, unit count if known, filter needs and site hours.':'How many systems? Include the last tune-up date if you know it.';
   }else{
