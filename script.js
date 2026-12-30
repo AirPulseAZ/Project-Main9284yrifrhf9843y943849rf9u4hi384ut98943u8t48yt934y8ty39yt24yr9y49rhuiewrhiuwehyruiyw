@@ -5,7 +5,8 @@ links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.setA
 document.addEventListener('keydown', e=>{
  if(e.key==='Escape' && links.classList.contains('open')){links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.focus();}
 });
-document.getElementById('year').textContent=new Date().getFullYear();
+const year=document.getElementById('year');
+if(year)year.textContent=new Date().getFullYear();
 if(document.getElementById('contact-form')){
 const field=document.getElementById('service');
 const requested=new URLSearchParams(location.search).get('service');
