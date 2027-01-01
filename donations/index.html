@@ -98,7 +98,7 @@ body{background:#e9f2f7}
         <div class="tally">
           <h4>AirPulse donations in 2027</h4>
           <div id="donations-2027">
-            <p>I’ll share our first gift of 2027 here and update the total throughout the year.</p>
+            <p>January 1, 2027 · $150.00</p>
           </div>
         </div>
       </section>
@@ -110,24 +110,31 @@ body{background:#e9f2f7}
   </section>
 </main>
 <script>
-  // Add one { month, cents } record per confirmed gift, in whole cents.
-  // Use the month paid (1–12). Only include completed 2027 gifts from AirPulse.
+  // Record completed gifts using the Arizona calendar date and whole cents.
   const gifts2027 = [
+    { month: 1, day: 1, cents: 15000 }
   ];
 
   function showGifts(gifts) {
     if (!gifts.length) return;
     const monthly = Array(12).fill(0);
-    for (const { month, cents } of gifts) {
+    let latest;
+    for (const { month, day, cents } of gifts) {
       if (!Number.isInteger(month) || month < 1 || month > 12 ||
+          !Number.isInteger(day) || day < 1 || day > new Date(2027, month, 0).getDate() ||
           !Number.isSafeInteger(cents) || cents <= 0) return;
       monthly[month - 1] += cents;
+      const date = new Date(2027, month - 1, day);
+      if (!latest || date >= latest.date) latest = { date, cents };
     }
     const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     const months = new Intl.DateTimeFormat('en-US', { month: 'long' });
     const total = document.createElement('strong');
     total.className = 'total';
     total.textContent = money.format(monthly.reduce((sum, amount) => sum + amount, 0) / 100);
+    const recent = document.createElement('p');
+    recent.textContent = 'Latest gift: ' + money.format(latest.cents / 100) + ' on ' +
+      latest.date.toLocaleDateString('en-US', { dateStyle: 'long' });
     const details = document.createElement('details');
     const summary = document.createElement('summary');
     summary.textContent = 'View monthly donations';
@@ -143,7 +150,7 @@ body{background:#e9f2f7}
       list.append(row);
     });
     details.append(summary, list);
-    document.getElementById('donations-2027').replaceChildren(total, details);
+    document.getElementById('donations-2027').replaceChildren(total, recent, details);
   }
   showGifts(gifts2027);
 </script>
