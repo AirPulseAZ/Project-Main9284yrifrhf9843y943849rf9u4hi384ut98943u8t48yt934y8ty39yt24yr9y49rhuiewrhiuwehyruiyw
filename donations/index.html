@@ -2,10 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who We Donate To | Lola’s Butterfly Effect Foundation | AirPulse</title>
-<meta name="description" content="AirPulse supports Lola’s Butterfly Effect Foundation in memory of Sam’s niece, Lola Cherie Zimmer. Read Lola’s story and learn how to give directly."><meta name="theme-color" content="#06131e">
+<meta name="description" content="In memory of his niece Lola, Sam’s 2027 goal is to give 5% of AirPulse’s monthly net profit to Lola’s Butterfly Effect Foundation. Follow the donations here."><meta name="theme-color" content="#06131e">
 <link rel="icon" href="/donations/lolas-butterfly-effect.png" type="image/png"><link rel="stylesheet" href="/style.css?v=5"><link rel="stylesheet" href="/service-areas/areas.css?v=1">
 <link rel="canonical" href="https://www.airpulseaz.com/donations/">
-<meta property="og:title" content="Who We Donate To | Lola’s Butterfly Effect Foundation | AirPulse"><meta property="og:description" content="AirPulse supports Lola’s Butterfly Effect Foundation in memory of Sam’s niece, Lola Cherie Zimmer. Read Lola’s story and learn how to give directly.">
+<meta property="og:title" content="Who We Donate To | Lola’s Butterfly Effect Foundation | AirPulse"><meta property="og:description" content="In memory of his niece Lola, Sam’s 2027 goal is to give 5% of AirPulse’s monthly net profit to Lola’s Butterfly Effect Foundation. Follow the donations here.">
 <meta property="og:url" content="https://www.airpulseaz.com/donations/"><meta property="og:image" content="https://www.airpulseaz.com/donations/lolas-butterfly-effect.png">
 <script type="application/ld+json">
 {
@@ -21,7 +21,7 @@
     "@id": "https://www.airpulseaz.com/#business"
   },
   "url": "https://www.airpulseaz.com/donations/",
-  "description": "AirPulse supports Lola’s Butterfly Effect Foundation in memory of Sam’s niece, Lola Cherie Zimmer. Read Lola’s story and learn how to give directly."
+  "description": "In memory of his niece Lola, Sam’s 2027 goal is to give 5% of AirPulse’s monthly net profit to Lola’s Butterfly Effect Foundation. Follow the donations here."
 }
 </script>
 <style>
@@ -42,6 +42,18 @@ body{background:#e9f2f7}
 .giving .actions{justify-content:center;gap:18px 26px}
 .giving .button{margin:0}
 .giving .arrow{text-decoration:underline;text-underline-offset:4px}
+.giving .giving-record{margin:30px auto;padding:clamp(20px,4vw,32px);border-radius:16px;background:#fffaf1;border:1px solid #e6cfaa;color:#102d3e}
+.giving-record h3{font:normal clamp(25px,3vw,32px)/1.2 Georgia,serif;letter-spacing:-.02em;margin:0 0 12px}
+.giving-record strong{color:#8a4017}
+.giving-record .tally{border-top:1px solid #e6cfaa;margin-top:20px;padding-top:18px}
+.giving-record h4{font-size:16px;margin:0 0 6px}
+.giving .tally p:not(.eyebrow){font-size:15px;margin:0;color:#445a68}
+.giving-record .total{display:block;font:bold 34px/1.3 Georgia,serif;color:#884014;overflow-wrap:anywhere}
+.giving-record details{margin-top:12px}
+.giving-record summary{cursor:pointer;color:#075779;padding:9px 0;font-weight:bold}
+.giving-record dl{margin:0}
+.giving-record dl div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e6cfaa;padding:8px 0}
+.giving-record dd{margin:0;font-variant-numeric:tabular-nums}
 @media(max-width:600px){
  .tribute{padding-top:0}
  .home-link{position:static;display:flex;width:fit-content;margin:0 0 4px 18px;font-size:13px}
@@ -78,8 +90,18 @@ body{background:#e9f2f7}
     <div class="wrap">
       <p class="eyebrow">WHO WE DONATE TO</p>
       <h2>Lola’s Butterfly Effect Foundation</h2>
-      <p>At AirPulse, we give to the foundation in Lola’s name. For me, it’s a way to keep my niece’s memory close while helping other families.</p>
+      <p>Giving in Lola’s name is a way for me to keep my niece’s memory close and help other families.</p>
       <p>The foundation brings toys and birthday bags to kids facing cancer and stocks snack carts for families spending long days at the hospital.</p>
+      <section class="giving-record" aria-labelledby="goal-title">
+        <h3 id="goal-title">My 2027 giving goal</h3>
+        <p>Each month in 2027, my goal is to donate <strong>5% of AirPulse’s net profit</strong> to Lola’s Butterfly Effect Foundation in her memory.</p>
+        <div class="tally">
+          <h4>AirPulse donations in 2027</h4>
+          <div id="donations-2027">
+            <p>I’ll share our first donation here, then update the total as we give throughout the year.</p>
+          </div>
+        </div>
+      </section>
       <div class="actions">
         <a class="button" href="https://lolasbutterflyeffect.org/#lola">Read Lola’s story</a>
         <a class="arrow" href="https://lolasbutterflyeffect.org/donate.html">Donate directly to the foundation</a>
@@ -87,4 +109,42 @@ body{background:#e9f2f7}
     </div>
   </section>
 </main>
+<script>
+  // Add one { month, cents } record per confirmed gift, in whole cents.
+  // Use the month paid (1–12). Only include completed 2027 gifts from AirPulse.
+  const gifts2027 = [
+  ];
+
+  function showGifts(gifts) {
+    if (!gifts.length) return;
+    const monthly = Array(12).fill(0);
+    for (const { month, cents } of gifts) {
+      if (!Number.isInteger(month) || month < 1 || month > 12 ||
+          !Number.isSafeInteger(cents) || cents <= 0) return;
+      monthly[month - 1] += cents;
+    }
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const months = new Intl.DateTimeFormat('en-US', { month: 'long' });
+    const total = document.createElement('strong');
+    total.className = 'total';
+    total.textContent = money.format(monthly.reduce((sum, amount) => sum + amount, 0) / 100);
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'View monthly donations';
+    const list = document.createElement('dl');
+    monthly.forEach((amount, index) => {
+      if (!amount) return;
+      const row = document.createElement('div');
+      const month = document.createElement('dt');
+      month.textContent = months.format(new Date(2027, index, 1));
+      const value = document.createElement('dd');
+      value.textContent = money.format(amount / 100);
+      row.append(month, value);
+      list.append(row);
+    });
+    details.append(summary, list);
+    document.getElementById('donations-2027').replaceChildren(total, details);
+  }
+  showGifts(gifts2027);
+</script>
 </body></html>
